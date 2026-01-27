@@ -2,15 +2,8 @@ import 'package:cours_01/res/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
-
-  @override
-  State<LoginPage> createState() => _LoginPageState();
-}
-
-class _LoginPageState extends State<LoginPage> {
-  String _email = '';
 
   @override
   Widget build(BuildContext context) {
@@ -30,14 +23,8 @@ class _LoginPageState extends State<LoginPage> {
           widthFactor: 0.8,
           child: Column(
             children: [
-              EmailAddress(
-                valueChanged: (String value) {
-                  print(value);
-                  _email = value;
-                  setState(() {});
-                },
-              ),
-              ContinueButton(onPressed: _email.length > 0 ? () {} : null),
+              EmailAddress(),
+              ContinueButton(),
               OrDivider(),
               ContinueWithButton(
                 label: 'Continue with Apple',
@@ -63,15 +50,12 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 class EmailAddress extends StatelessWidget {
-  const EmailAddress({required this.valueChanged, super.key});
-
-  final ValueChanged<String> valueChanged;
+  const EmailAddress({super.key});
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       autofocus: false,
-      onChanged: valueChanged,
       style: TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
         prefixIcon: const Icon(Icons.email_outlined),
