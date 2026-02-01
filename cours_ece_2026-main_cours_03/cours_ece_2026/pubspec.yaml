@@ -17,7 +17,12 @@ dependencies:
 
   # UI
   flutter_svg: 2.2.3
-  provider: ^6.1.5+1
+
+  # State management
+  provider: ^6.1.2
+
+  # Requêtes réseau
+  dio: ^5.7.0
 
 dev_dependencies:
   flutter_test:
