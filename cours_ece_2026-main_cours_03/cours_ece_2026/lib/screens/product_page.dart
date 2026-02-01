@@ -4,24 +4,20 @@ import 'package:formation_flutter/model/product.dart';
 import 'package:formation_flutter/res/app_colors.dart';
 import 'package:formation_flutter/res/app_icons.dart';
 import 'package:formation_flutter/res/app_theme_extension.dart';
+import 'package:provider/provider.dart';
 
+class ProductNotifier extends ChangeNotifier {
+  Product? _product = null;
 
-class ProductInheritedWidget extends InheritedWidget {
-  final Product product;
+  Product? get product => _product;
 
-  const ProductInheritedWidget({
-    super.key,
-    required this.product,
-    required super.child,
-  });
-
-  static ProductInheritedWidget? of(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<ProductInheritedWidget>();
+  ProductNotifier() {
+    loadProduct();
   }
 
-  @override
-  bool updateShouldNotify(ProductInheritedWidget ancienWidget) {
-    return true;
+  void loadProduct() {
+    _product = generateProduct();
+    notifyListeners();
   }
 }
 
@@ -32,59 +28,76 @@ class ProductPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final product = ProductInheritedWidget.of(context)?.product;
+    return ChangeNotifierProvider(
+      create: (context) => ProductNotifier(),
+      child: Consumer<ProductNotifier>(
+        builder: (context, notifier, child) {
+          
+          if (notifier.product == null) {
+            return Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
 
-    return Scaffold(
-      body: SizedBox.expand(
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              top: 0.0,
-              start: 0.0,
-              end: 0.0,
-              height: IMAGE_HEIGHT,
-              child: Image.network(
-                product?.picture ?? '',
-                fit: BoxFit.cover,
-                cacheHeight:
-                    (IMAGE_HEIGHT * MediaQuery.devicePixelRatioOf(context))
-                        .toInt(),
-              ),
-            ),
-            PositionedDirectional(
-              top: IMAGE_HEIGHT - 16.0,
-              start: 0.0,
-              end: 0.0,
-              bottom: 0.0,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(16.0),
+          
+          Product product = notifier.product!;
+
+          return Scaffold(
+            body: SizedBox.expand(
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    top: 0.0,
+                    start: 0.0,
+                    end: 0.0,
+                    height: IMAGE_HEIGHT,
+                    child: Image.network(
+                      product.picture ?? '',
+                      fit: BoxFit.cover,
+                      cacheHeight:
+                          (IMAGE_HEIGHT * MediaQuery.devicePixelRatioOf(context))
+                              .toInt(),
+                    ),
                   ),
-                  color: Colors.white,
-                ),
-                padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: 20.0,
-                  vertical: 30.0,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product?.name ?? '',
-                      style: context.theme.title1,
+                  PositionedDirectional(
+                    top: IMAGE_HEIGHT - 16.0,
+                    start: 0.0,
+                    end: 0.0,
+                    bottom: 0.0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(16.0),
+                        ),
+                        color: Colors.white,
+                      ),
+                      padding: EdgeInsetsDirectional.symmetric(
+                        horizontal: 20.0,
+                        vertical: 30.0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name ?? '',
+                            style: context.theme.title1,
+                          ),
+                          Text(
+                            product.brands?.join(', ') ?? '',
+                            style: context.theme.title2,
+                          ),
+                          Scores(),
+                        ],
+                      ),
                     ),
-                    Text(
-                      product?.brands?.join(', ') ?? '',
-                      style: context.theme.title2,
-                    ),
-                    Scores(),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -95,7 +108,7 @@ class Scores extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final product = ProductInheritedWidget.of(context)?.product;
+    Product product = Provider.of<ProductNotifier>(context).product!;
 
     return Column(
       children: [
@@ -106,14 +119,14 @@ class Scores extends StatelessWidget {
               Expanded(
                 flex: 44,
                 child: _Nutriscore(
-                  nutriscore: product?.nutriScore ?? ProductNutriScore.unknown,
+                  nutriscore: product.nutriScore ?? ProductNutriScore.unknown,
                 ),
               ),
               VerticalDivider(),
               Expanded(
                 flex: 56,
                 child: _NovaGroup(
-                  novaScore: product?.novaScore ?? ProductNovaScore.unknown,
+                  novaScore: product.novaScore ?? ProductNovaScore.unknown,
                 ),
               ),
             ],
@@ -121,7 +134,7 @@ class Scores extends StatelessWidget {
         ),
         Divider(),
         _GreenScore(
-          greenScore: product?.greenScore ?? ProductGreenScore.unknown,
+          greenScore: product.greenScore ?? ProductGreenScore.unknown,
         ),
       ],
     );
@@ -156,7 +169,7 @@ class _Nutriscore extends StatelessWidget {
       ProductNutriScore.C => 'res/drawables/nutriscore_c.png',
       ProductNutriScore.D => 'res/drawables/nutriscore_d.png',
       ProductNutriScore.E => 'res/drawables/nutriscore_e.png',
-      ProductNutriScore.unknown => 'res/drawables/nutriscore_a.png',
+      ProductNutriScore.unknown => 'TODO',
     };
   }
 }
@@ -266,6 +279,7 @@ class _GreenScore extends StatelessWidget {
     };
   }
 }
+
 class Test extends StatefulWidget {
   const Test({super.key});
 
